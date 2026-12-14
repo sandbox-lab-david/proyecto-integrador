@@ -51,7 +51,7 @@ Construimos la **Administración académica**: la base sobre la que trabajan los
 |---|---|
 | **Marco común** | Barra superior con el logo de la UEES y menú lateral `<x-layouts.app>`, que comparten todas las páginas del sistema; cada grupo solo pone su contenido y su menú |
 | **Acceso y roles** | Inicio de sesión con Laravel Breeze, roles reales (`admin`, `asistente`, `director`, `docente`, `consulta`), rutas protegidas y que cada usuario llegue a la pantalla de su módulo |
-| **Cuentas sin registro público** | Las cuentas de estudiantes se crean al importarlos del SIAC y las del personal al registrarlo; cada persona recibe un enlace para crear su contraseña |
+| **Cuentas sin registro público** | Las cuentas de estudiantes se crean al importarlos del SIAC y las del personal al registrarlo; el estudiante entra la primera vez con su código estudiantil y el personal con una contraseña temporal, y los dos crean la suya al entrar |
 | **Estructura académica** | Administrar facultades, carreras, mallas, periodos académicos, materias, paralelos y docentes |
 | **Personas** | Administrar el personal, los directores de carrera, las cuentas de acceso y los roles |
 | **Importaciones SIAC** | Cargar archivos de Excel con plantillas, vista previa, historial y descarga de errores en CSV, mostrando todos los errores de cada fila |

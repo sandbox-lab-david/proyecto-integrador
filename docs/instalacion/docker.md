@@ -59,7 +59,8 @@ Completa todos los `CAMBIAR`. Lo mínimo para encender:
 | `APP_URL` | La dirección pública, por ejemplo `https://solicitudes.uees.edu.ec` |
 | `DB_USERNAME` / `DB_PASSWORD` | Usuario y contraseña que tendrá la base. Docker crea la base con estos datos la primera vez. |
 | `PROLOG_API_KEY` | Una clave de al menos 16 caracteres (comando abajo) |
-| `MAIL_*` | Los datos del servidor de correo que entregue TI |
+| `ACCESO_POR_CORREO` | `false` mientras no haya correo: el estudiante entra la primera vez con su código y el personal con una contraseña temporal. `true` solo cuando el SMTP funcione |
+| `MAIL_*` | Mientras no haya correo, `MAIL_MAILER=log`. Cuando TI lo entregue, `MAIL_MAILER=smtp` y sus datos |
 
 Para generar `APP_KEY` y `PROLOG_API_KEY` (Git Bash o Linux):
 
@@ -89,7 +90,7 @@ docker compose exec app php artisan admin:crear correo@uees.edu.ec "Nombres" "Ap
 ```
 
 - `db:seed` carga facultades, carreras, roles, estados y el catálogo de trámites. Como `APP_ENV=production`, **no** crea usuarios, mallas, periodos ni paralelos de prueba.
-- `admin:crear` envía al correo el enlace para crear la contraseña. Se puede usar `--codigo=ADM-002` si el código `ADM-001` ya existe.
+- `admin:crear` muestra la **contraseña temporal** del administrador (anótala: no se vuelve a mostrar). Al entrar, el sistema le pide crear la suya. Con `ACCESO_POR_CORREO=true`, en cambio, envía el enlace al correo. Se puede usar `--codigo=ADM-002` si el código `ADM-001` ya existe.
 
 Después, el administrador carga los datos reales desde **Importaciones SIAC**. Cada importación necesita que ya exista lo que menciona, así que van en este orden:
 
@@ -157,7 +158,7 @@ SESSION_SECURE_COOKIE=false
 MAIL_MAILER=log
 ```
 
-y cualquier valor de prueba para `DB_USERNAME`, `DB_PASSWORD` y `PROLOG_API_KEY`. Luego sigue los pasos 2 y 3, y entra a `http://localhost:8080`. Los correos (incluido el enlace del admin) quedan en el log de Laravel.
+y cualquier valor de prueba para `DB_USERNAME`, `DB_PASSWORD` y `PROLOG_API_KEY`. Luego sigue los pasos 2 y 3, y entra a `http://localhost:8080`. `admin:crear` muestra la contraseña temporal en la consola y los correos de avisos quedan en el log de Laravel.
 
 Para borrar la prueba por completo: `docker compose down -v`.
 

@@ -7,6 +7,20 @@ use Tests\TestCase;
 
 class EstilosGeneralesTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.env' => 'local']);
+    }
+
+    public function test_la_pagina_de_estilos_no_existe_en_el_servidor(): void
+    {
+        config(['app.env' => 'production']);
+
+        $this->get('/estilos')->assertNotFound();
+    }
+
     public function test_la_pagina_de_estilos_carga_con_el_css_general(): void
     {
         $this->get('/estilos')

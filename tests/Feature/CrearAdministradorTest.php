@@ -24,20 +24,37 @@ class CrearAdministradorTest extends TestCase
         Notification::fake();
     }
 
-    public function test_crea_el_administrador_y_le_envia_el_enlace(): void
+    public function test_crea_el_administrador_con_una_contrasena_temporal(): void
     {
         $this->artisan('admin:crear', ['correo' => 'Maria.Perez@uees.edu.ec', 'nombres' => 'María', 'apellidos' => 'Pérez'])
             ->expectsOutputToContain('Administrador creado')
+            ->expectsOutputToContain('Contraseña temporal:')
             ->assertSuccessful();
 
         $usuario = User::where('email', 'maria.perez@uees.edu.ec')->first();
         $this->assertSame('trabajador', $usuario->tipo);
         $this->assertTrue($usuario->activo);
+        $this->assertTrue($usuario->debe_cambiar_clave);
         $this->assertFalse(Hash::check('password123', $usuario->password));
 
         $trabajador = Trabajador::where('codigo', 'ADM-001')->first();
         $this->assertSame($usuario->id, $trabajador->user_id);
         $this->assertTrue(app(AutorizacionService::class)->tieneRol($usuario, 'admin'));
+        Notification::assertNothingSent();
+
+        $this->actingAs($usuario)->get('/dashboard')->assertRedirect(route('clave.editar'));
+    }
+
+    public function test_con_correo_encendido_le_envia_el_enlace(): void
+    {
+        config(['acceso.correo' => true]);
+
+        $this->artisan('admin:crear', ['correo' => 'maria.perez@uees.edu.ec', 'nombres' => 'María', 'apellidos' => 'Pérez'])
+            ->expectsOutputToContain('Se envió el enlace')
+            ->assertSuccessful();
+
+        $usuario = User::where('email', 'maria.perez@uees.edu.ec')->first();
+        $this->assertFalse($usuario->debe_cambiar_clave);
         Notification::assertSentTo($usuario, ResetPassword::class);
 
         $this->actingAs($usuario)->get('/dashboard')->assertRedirect(route('administracion.inicio'));

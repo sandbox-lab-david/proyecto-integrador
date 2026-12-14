@@ -8,7 +8,6 @@ use App\Models\CarreraModalidad;
 use App\Models\Estudiante;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class Estudiantes extends Importador
 {
@@ -98,9 +97,10 @@ class Estudiantes extends Importador
         $estudiante = Estudiante::where('codigo', $fila['codigo'])->first();
 
         $usuario = $estudiante?->user ?? User::where('email', $correo)->first() ?? new User([
-            'password' => Hash::make(Str::password(32), ['rounds' => 4]),
+            'password' => Hash::make($fila['codigo'], ['rounds' => 4]),
             'tipo' => 'estudiante',
             'activo' => true,
+            'debe_cambiar_clave' => true,
         ]);
         $usuario->fill(['name' => $nombre, 'email' => $correo])->save();
 

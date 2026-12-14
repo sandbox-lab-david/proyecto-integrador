@@ -107,6 +107,12 @@ class AccesoYRolesTest extends TestCase
         ])->assertNotFound();
 
         $this->assertGuest();
+        $this->get(route('login'))->assertOk()
+            ->assertSee('tu contraseña es tu código estudiantil')
+            ->assertSee('Acércate a Administración académica')
+            ->assertDontSee('/forgot-password', false);
+
+        config(['acceso.correo' => true]);
         $this->get(route('login'))->assertOk()->assertSee('Crea tu contraseña')->assertSee(route('password.request'), false);
     }
 
