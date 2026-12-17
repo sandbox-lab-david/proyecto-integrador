@@ -55,12 +55,12 @@ Abre http://localhost:8000 y revisa el [acceso por roles](docs/desarrollo/acceso
 
 | Indicador | Valor |
 |---|---:|
-| [Commits totales](https://github.com/sandbox-lab-david/proyecto-integrador/commits/develop/) | 49 |
-| [Issues](https://github.com/sandbox-lab-david/proyecto-integrador/issues?q=is%3Aissue) / [PRs fusionados](https://github.com/sandbox-lab-david/proyecto-integrador/pulls?q=is%3Apr+is%3Amerged) | 0 / 49 |
+| [Commits totales](https://github.com/sandbox-lab-david/proyecto-integrador/commits/develop/) | 50 |
+| [Issues](https://github.com/sandbox-lab-david/proyecto-integrador/issues?q=is%3Aissue) / [PRs fusionados](https://github.com/sandbox-lab-david/proyecto-integrador/pulls?q=is%3Apr+is%3Amerged) | 0 / 50 |
 | Cobertura de pruebas | Sin medir |
 | Última actualización | 2026-12-17 |
 
-Rama `develop`. Corte previo a la propuesta de documentación.
+Rama `develop`. Incluye la integración de esta documentación.
 
 ## Reflexión y Aprendizajes
 
