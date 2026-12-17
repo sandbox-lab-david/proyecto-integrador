@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ExigirCambioDeClave;
 use App\Http\Middleware\VerificarRol;
 use App\Http\Middleware\SoloEstudiante;
 use App\Services\Chatbot\Prolog\PrologException;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'rol' => VerificarRol::class,
             'estudiante' => SoloEstudiante::class,
         ]);
+        $middleware->web(append: [ExigirCambioDeClave::class]);
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
         $middleware->trustHosts(subdomains: false);
     })

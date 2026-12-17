@@ -66,7 +66,7 @@
                     <input type="checkbox" name="acceso" value="1" @checked($conAcceso)>
                     <span>Puede entrar al sistema</span>
                 </label>
-                <p class="ui-ayuda">Al darle acceso se le envía un correo para que cree su contraseña.</p>
+                <p class="ui-ayuda">{{ config('acceso.correo') ? 'Al darle acceso se le envía un correo para que cree su contraseña.' : 'Al darle acceso verás una contraseña temporal para entregársela; al entrar deberá crear una nueva.' }}</p>
                 @error('acceso')<p class="ui-error-campo">{{ $message }}</p>@enderror
                 <div class="ui-acciones">
                     <button type="submit" class="ui-btn ui-btn-primario">{{ $editando ? 'Guardar cambios' : 'Guardar persona' }}</button>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Administracion;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Acceso\ClaveTemporal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 
@@ -33,8 +34,29 @@ class UserController extends Controller
         return back()->with('exito', "Cuenta de {$usuario->email} ".($usuario->activo ? 'activada.' : 'desactivada. Ya no podrá iniciar sesión.'));
     }
 
+    public function restablecer(User $usuario, ClaveTemporal $claves)
+    {
+        if ($usuario->is(auth()->user())) {
+            return back()->with('error', 'Para cambiar tu propia contraseña usa "Cambiar contraseña" en la barra de arriba.');
+        }
+
+        if (! $usuario->activo) {
+            return back()->with('error', "Activa primero la cuenta de {$usuario->email}.");
+        }
+
+        $clave = $claves->asignar($usuario);
+
+        return back()->with('exito', $usuario->estudiante
+            ? "La contraseña de {$usuario->email} volvió a ser su código estudiantil ({$clave}). Al entrar deberá crear una nueva."
+            : "Contraseña temporal de {$usuario->email}: {$clave} — entrégasela a la persona; al entrar deberá crear una nueva. No se volverá a mostrar.");
+    }
+
     public function enviarEnlace(User $usuario)
     {
+        if (! config('acceso.correo')) {
+            return back()->with('error', 'El envío de enlaces por correo está apagado. Usa "Restablecer contraseña".');
+        }
+
         if (! $usuario->activo) {
             return back()->with('error', "Activa primero la cuenta de {$usuario->email}.");
         }

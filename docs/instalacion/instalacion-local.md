@@ -50,7 +50,7 @@ composer run dev
 Levanta a la vez el servidor, **la cola** (`queue:listen`), los registros y Vite. Si prefieren terminales separadas: `php artisan serve`, `php artisan queue:work` y `npm run dev`.
 
 - **La cola** hace falta para importar archivos grandes del SIAC (más de 500 filas) y para algunas notificaciones.
-- **Correos:** con `MAIL_MAILER=log` (lo que trae `.env.example`) los correos no se envían: se guardan en `storage/logs/laravel.log`, incluidos los enlaces para crear contraseña. Para enviarlos de verdad, configuren `MAIL_MAILER=smtp` y los datos de su servidor de correo (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`).
+- **Correos:** con `MAIL_MAILER=log` (lo que trae `.env.example`) los correos no se envían: se guardan en `storage/logs/laravel.log`. Con `ACCESO_POR_CORREO=false` (lo que trae `.env.example`) no se usan enlaces de contraseña: los estudiantes importados entran con su código y el personal nuevo con la contraseña temporal que ve el admin. Para enviarlos de verdad, configuren `MAIL_MAILER=smtp` y los datos de su servidor de correo (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`).
 
 ## Pruebas
 

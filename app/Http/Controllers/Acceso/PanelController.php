@@ -14,6 +14,7 @@ class PanelController extends Controller
     public function __invoke(Request $request, ModulosDelUsuario $modulos): RedirectResponse|View
     {
         $usuario = $request->user();
+        $request->session()->reflash();
 
         if ($usuario->tipo === 'estudiante' && Route::has('estudiante.catalogo')) {
             return redirect()->route('estudiante.catalogo');

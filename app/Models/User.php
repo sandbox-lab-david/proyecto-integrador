@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'tipo',
         'activo',
+        'debe_cambiar_clave',
     ];
 
     /**
@@ -47,6 +48,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'activo' => 'boolean',
+            'debe_cambiar_clave' => 'boolean',
         ];
     }
 

@@ -35,7 +35,7 @@ Con `APP_ENV=production` el seeder **no** crea estos usuarios, ni mallas, period
 php artisan admin:crear correo@uees.edu.ec "Nombres" "Apellidos"
 ```
 
-El comando le pone una contraseña al azar y le envía el enlace para crear la suya. Si el código de empleado `ADM-001` ya existe, se elige otro con `--codigo=ADM-002`. La plantilla del `.env` del servidor está en `.env.production.example`.
+El comando muestra en la consola una **contraseña temporal**; al entrar, el sistema le pide crear la suya. (Si `ACCESO_POR_CORREO=true`, en cambio le envía el enlace por correo.) Si el código de empleado `ADM-001` ya existe, se elige otro con `--codigo=ADM-002`. La plantilla del `.env` del servidor está en `.env.production.example`.
 
 ## Cómo funciona
 
@@ -45,8 +45,11 @@ El comando le pone una contraseña al azar y le envía el enlace para crear la s
 ```
 
 - **No hay registro público.** Las cuentas se crean así (RF-1.6):
-  - **Estudiantes:** al importarlos del SIAC (Administración académica → Importaciones SIAC). La primera vez, el estudiante pulsa **"¿Primera vez? … Crea tu contraseña"** en el login, escribe su correo y recibe un enlace.
-  - **Personal:** el administrador lo registra en **Personal** con "Puede entrar al sistema", y le llega el enlace para crear su contraseña.
+  - **Estudiantes:** al importarlos del SIAC (Administración académica → Importaciones SIAC). Su contraseña inicial es su código estudiantil (`app/Services/Academico/Importadores/Estudiantes.php`). Volver a importarlos no cambia su contraseña.
+  - **Personal:** el administrador lo registra en **Personal** con "Puede entrar al sistema" y ve una contraseña temporal para entregársela (`app/Services/Acceso/ClaveTemporal.php`).
+- **Cambio obligatorio:** la columna `users.debe_cambiar_clave` marca a quien entra con su código o con una contraseña temporal. Mientras esté en `true`, `app/Http/Middleware/ExigirCambioDeClave.php` lo manda a `/cambiar-contrasena` desde cualquier página (las consultas JSON, como el chatbot, reciben 403). Al guardar la nueva, vuelve a `false`.
+- **Olvidó su contraseña:** el administrador pulsa "Restablecer contraseña" en **Cuentas de acceso** (`UserController::restablecer`).
+- **Enlaces por correo (`ACCESO_POR_CORREO` en el `.env`, `config/acceso.php`):** en `false` (por defecto) no existen `/forgot-password` ni `/reset-password` (`app/Http/Middleware/SoloConCorreo.php`) y el login explica cómo entrar. En `true` vuelven "¿Olvidaste tu contraseña?", "Crea tu contraseña" y el botón "Enviar enlace"; solo encenderlo cuando el SMTP funcione.
 - **Cuentas desactivadas:** no pueden iniciar sesión y ven el aviso "Tu cuenta está desactivada".
 - **Roles:** un usuario `trabajador` tiene su registro en `trabajadores` y uno o más roles en `rol_trabajador`. Se consultan con `AutorizacionService::tieneRol($usuario, 'asistente')` (C15). Roles válidos: `admin`, `asistente`, `director`, `docente`, `consulta`.
 - **A dónde llega cada rol** se decide en `app/Http/Controllers/Acceso/PanelController.php`. Si su grupo publica una nueva página de inicio para un rol, pidan al Grupo 1 que la agregue ahí.

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Rol;
 use App\Models\Trabajador;
 use App\Models\User;
+use App\Services\Acceso\ClaveTemporal;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -19,7 +20,7 @@ class CrearAdministrador extends Command
         {apellidos : Apellidos de la persona}
         {--codigo=ADM-001 : Código de empleado}';
 
-    protected $description = 'Crea un administrador con una contraseña al azar y le envía el enlace para crear la suya';
+    protected $description = 'Crea un administrador: muestra una contraseña temporal, o le envía el enlace si el correo está encendido';
 
     public function handle(): int
     {
@@ -86,6 +87,14 @@ class CrearAdministrador extends Command
         });
 
         $this->info("Administrador creado: {$usuario->name} <{$usuario->email}>.");
+
+        if (! config('acceso.correo')) {
+            $clave = app(ClaveTemporal::class)->asignar($usuario);
+            $this->info("Contraseña temporal: {$clave}");
+            $this->line('Al entrar por primera vez el sistema pedirá crear una nueva. Esta contraseña no se vuelve a mostrar.');
+
+            return self::SUCCESS;
+        }
 
         if (Password::sendResetLink(['email' => $usuario->email]) === Password::RESET_LINK_SENT) {
             $this->info('Se envió el enlace para que cree su contraseña.');

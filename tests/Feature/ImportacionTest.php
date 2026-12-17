@@ -118,17 +118,26 @@ class ImportacionTest extends TestCase
         $this->assertSame('2026', $inscripcion->malla->version);
     }
 
-    public function test_el_estudiante_importado_queda_con_una_clave_temporal_cifrada(): void
+    public function test_el_estudiante_importado_entra_la_primera_vez_con_su_codigo(): void
     {
         Hash::setRounds(12);
+        $archivo = "codigo,nombres,apellidos,correo,carrera_codigo,modalidad\n2026200020,Clave,Temporal,clave.temporal@uees.edu.ec,COMP,Presencial\n";
 
-        $importacion = $this->importar('estudiantes', $this->csv('estudiantes.csv', "codigo,nombres,apellidos,correo,carrera_codigo,modalidad\n2026200020,Clave,Temporal,clave.temporal@uees.edu.ec,COMP,Presencial\n"));
+        $importacion = $this->importar('estudiantes', $this->csv('estudiantes.csv', $archivo));
         $this->assertSame(1, $importacion->creadas);
 
-        $clave = Estudiante::where('codigo', '2026200020')->first()->user->password;
-        $this->assertSame('bcrypt', Hash::info($clave)['algoName']);
-        $this->assertSame(4, Hash::info($clave)['options']['cost']);
-        $this->assertFalse(Hash::check('password123', $clave));
+        $usuario = Estudiante::where('codigo', '2026200020')->first()->user;
+        $this->assertSame('bcrypt', Hash::info($usuario->password)['algoName']);
+        $this->assertSame(4, Hash::info($usuario->password)['options']['cost']);
+        $this->assertTrue(Hash::check('2026200020', $usuario->password));
+        $this->assertTrue($usuario->debe_cambiar_clave);
+
+        $usuario->forceFill(['password' => 'MiClaveNueva2026', 'debe_cambiar_clave' => false])->save();
+        $this->importar('estudiantes', $this->csv('estudiantes.csv', $archivo));
+
+        $usuario->refresh();
+        $this->assertTrue(Hash::check('MiClaveNueva2026', $usuario->password));
+        $this->assertFalse($usuario->debe_cambiar_clave);
     }
 
     public function test_volver_a_importar_actualiza_en_vez_de_duplicar(): void
