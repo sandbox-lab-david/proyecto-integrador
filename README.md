@@ -1,5 +1,79 @@
 # Sistema de Solicitudes Estudiantiles UEES
 
+Materia: Lenguajes de Programación | Periodo: 2026-2 | Estado: En desarrollo
+
+## Equipo de trabajo
+
+[Briana Chang](https://github.com/brichang625) · Grupo 3, Revisión y Consejo. [Ver los cuatro equipos y sus aportes](#créditos).
+
+## Capturas / Demo
+
+Vistas del módulo de Revisión y Consejo con datos de prueba.
+
+![Bandeja del asistente](docs/screenshots/main.png)
+
+[Director](docs/screenshots/director.png) · [Agendas](docs/screenshots/agendas.png) · [Resoluciones](docs/screenshots/resoluciones.png)
+
+## Funcionalidad
+
+- [x] Crear solicitudes desde el portal del estudiante. [Commit](https://github.com/sandbox-lab-david/proyecto-integrador/commit/3499c863f0c4ee5f61ae43e871f7624aaf31e020)
+- [x] Revisar expedientes, preparar agendas y registrar resoluciones. [Commit](https://github.com/sandbox-lab-david/proyecto-integrador/commit/f3d963a7e4c6fef1004cf6dedc3b955d0554051c)
+- [x] Integrar las consultas del portal con Prolog. [Commit](https://github.com/sandbox-lab-david/proyecto-integrador/commit/72e675fc33b161eb6339e5098662b450f6751fdb)
+
+## Tecnologías
+
+`PHP` | `Laravel` | `Blade` | `PostgreSQL` | `SWI-Prolog` | `Vite`
+
+## Ejecución
+
+```bash
+git clone https://github.com/sandbox-lab-david/proyecto-integrador.git
+cd proyecto-integrador
+```
+
+Requiere PHP 8.2 o posterior, Composer 2, Node.js 20.19 o 22.12 en adelante y PostgreSQL 14 o posterior. Consulta las extensiones en la [guía local](docs/instalacion/instalacion-local.md).
+
+```bash
+git checkout develop
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
+
+Crea una base de pruebas vacía y configura su conexión en `.env`.
+
+```bash
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
+
+Abre http://localhost:8000 y revisa el [acceso por roles](docs/desarrollo/acceso-y-roles.md). Para el chatbot, inicia también el [servidor Prolog](docs/instalacion/servidor-prolog.md).
+
+## Métricas de Progreso
+
+| Indicador | Valor |
+|---|---:|
+| [Commits totales](https://github.com/sandbox-lab-david/proyecto-integrador/commits/develop/) | 49 |
+| [Issues](https://github.com/sandbox-lab-david/proyecto-integrador/issues?q=is%3Aissue) / [PRs fusionados](https://github.com/sandbox-lab-david/proyecto-integrador/pulls?q=is%3Apr+is%3Amerged) | 0 / 49 |
+| Cobertura de pruebas | Sin medir |
+| Última actualización | 2026-12-17 |
+
+Rama `develop`. Corte previo a la propuesta de documentación.
+
+## Reflexión y Aprendizajes
+
+- **Habilidades desarrolladas.** En Revisión y Consejo aprendí a coordinar las decisiones de distintos roles sobre una misma solicitud.
+
+- **Qué funcionó bien.** El identificador del expediente permite relacionar las bandejas con las agendas y resoluciones sin depender del nombre del estudiante.
+
+- **Qué se podría mejorar.** Probaría el caso en que dos asistentes intentan agendar la misma solicitud y verificaría que solo se registre una vez.
+
+- **Conceptos clave aplicados.** Control de acceso por roles, estados, persistencia relacional e integración entre PHP y Prolog.
+
+---
+
 Aplicación web en Laravel para que los estudiantes de la UEES pidan sus trámites académicos, las facultades los revisen y los lleven al Consejo, con un chatbot que responde con reglas en Prolog. La construyeron 4 grupos, cada uno a cargo de un módulo.
 
 ## Créditos
