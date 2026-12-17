@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Middleware\ExigirCambioDeClave;
 use App\Http\Middleware\VerificarRol;
 use App\Http\Middleware\SoloEstudiante;
 use App\Services\Chatbot\Prolog\PrologException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Arr;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
@@ -23,10 +28,28 @@ return Application::configure(basePath: dirname(__DIR__))
             'rol' => VerificarRol::class,
             'estudiante' => SoloEstudiante::class,
         ]);
+        $middleware->web(append: [ExigirCambioDeClave::class]);
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
         $middleware->trustHosts(subdomains: false);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if (! $e->getPrevious() instanceof TokenMismatchException || $request->expectsJson()) {
+                return null;
+            }
+
+            if ($request->routeIs('logout')) {
+                return redirect()->route('login')->with('status', 'Tu sesión ya estaba cerrada.');
+            }
+
+            $mensaje = 'La página estuvo abierta mucho tiempo. Vuelve a intentarlo.';
+
+            return redirect()->back()
+                ->withInput(Arr::except($request->input(), ['_token', 'password', 'password_confirmation', 'current_password']))
+                ->with('error', $mensaje)
+                ->with('status', $mensaje);
+        });
+
         $exceptions->render(function (Throwable $e, Request $request) {
             if ($request->is('chatbot/*') || $request->is('api/chatbot/*')) {
                 $statusCode = 500;
@@ -39,6 +62,9 @@ return Application::configure(basePath: dirname(__DIR__))
                     $codigo = 'datos_invalidos';
                     $reintentable = false;
                     $campos = $e->errors();
+                } elseif ($e instanceof AuthenticationException) {
+                    $statusCode = 401;
+                    $codigo = 'sesion_requerida';
                 } elseif ($e instanceof PrologException) {
                     $statusCode = $e->status;
                     $codigo = $e->codigo;
@@ -60,7 +86,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
                 // Fix 10: nunca exponer getMessage() en 500s ni detalles internos.
                 // El 419 (CSRF/sesión vencida) se mapea a un mensaje legible.
-                if ($statusCode === 419) {
+                if ($e instanceof AuthenticationException) {
+                    $mensaje = 'Inicia sesión para usar el asistente.';
+                } elseif ($statusCode === 419) {
                     $codigo = 'sesion_vencida';
                     $mensaje = 'Tu sesión ha vencido. Recarga la página e intenta de nuevo.';
                 } elseif ($statusCode === 422) {

@@ -70,7 +70,7 @@ class PersonasTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_registrar_una_asistente_con_acceso_le_envia_el_enlace(): void
+    public function test_registrar_una_asistente_con_acceso_muestra_su_contrasena_temporal(): void
     {
         Notification::fake();
         $ingenieria = Facultad::where('codigo', 'ING')->value('id');
@@ -79,14 +79,22 @@ class PersonasTest extends TestCase
             'codigo' => 'AST-002', 'nombres' => 'Lucía', 'apellidos' => 'Torres', 'correo' => 'ltorres@uees.edu.ec', 'roles' => ['asistente'], 'acceso' => '1',
         ])->assertSessionHasErrors('facultades');
 
-        $this->actingAs($this->admin)->post(route('administracion.personal.store'), [
+        $respuesta = $this->actingAs($this->admin)->post(route('administracion.personal.store'), [
             'codigo' => 'AST-002', 'nombres' => 'Lucía', 'apellidos' => 'Torres', 'correo' => 'ltorres@uees.edu.ec', 'roles' => ['asistente'],
             'facultades' => [$ingenieria], 'acceso' => '1',
-        ])->assertSessionHasNoErrors()->assertSessionHas('exito', fn ($m) => str_contains($m, 'enlace'));
+        ])->assertSessionHasNoErrors()->assertSessionHas('exito', fn ($m) => str_contains($m, 'Contraseña temporal'));
 
+        preg_match('/: (\S+) —/', session('exito'), $temporal);
         $usuario = User::where('email', 'ltorres@uees.edu.ec')->first();
         $this->assertSame('trabajador', $usuario->tipo);
-        Notification::assertSentTo($usuario, ResetPassword::class);
+        $this->assertTrue($usuario->debe_cambiar_clave);
+        Notification::assertNothingSent();
+
+        auth()->logout();
+        $this->post('/login', ['email' => 'ltorres@uees.edu.ec', 'password' => $temporal[1]])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($usuario);
+        $this->get(route('dashboard'))->assertRedirect(route('clave.editar'));
+        auth()->logout();
 
         $autorizacion = app(AutorizacionService::class);
         $this->assertTrue($autorizacion->tieneRol($usuario, 'asistente'));
@@ -139,9 +147,34 @@ class PersonasTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_con_correo_encendido_registrar_personal_le_envia_el_enlace(): void
+    {
+        Notification::fake();
+        config(['acceso.correo' => true]);
+
+        $this->actingAs($this->admin)->post(route('administracion.personal.store'), [
+            'codigo' => 'AST-002', 'nombres' => 'Lucía', 'apellidos' => 'Torres', 'correo' => 'ltorres@uees.edu.ec', 'roles' => ['asistente'],
+            'facultades' => [Facultad::where('codigo', 'ING')->value('id')], 'acceso' => '1',
+        ])->assertSessionHasNoErrors()->assertSessionHas('exito', fn ($m) => str_contains($m, 'enlace'));
+
+        Notification::assertSentTo(User::where('email', 'ltorres@uees.edu.ec')->first(), ResetPassword::class);
+    }
+
+    public function test_sin_correo_no_se_envian_enlaces_desde_cuentas(): void
+    {
+        Notification::fake();
+        $estudiante = User::where('email', 'estudiante@uees.edu.ec')->first();
+
+        $this->actingAs($this->admin)->get(route('administracion.cuentas'))
+            ->assertSee('Restablecer contraseña')->assertDontSee('Enviar enlace de contraseña');
+        $this->actingAs($this->admin)->post(route('administracion.cuentas.enlace', $estudiante))->assertSessionHas('error');
+        Notification::assertNothingSent();
+    }
+
     public function test_cuentas_desactivar_y_enviar_enlace(): void
     {
         Notification::fake();
+        config(['acceso.correo' => true]);
         $estudiante = User::where('email', 'estudiante@uees.edu.ec')->first();
 
         $this->actingAs($this->admin)->get(route('administracion.cuentas', ['tipo' => 'estudiante']))
@@ -159,6 +192,7 @@ class PersonasTest extends TestCase
     public function test_el_enlace_permite_crear_una_contrasena_nueva(): void
     {
         Notification::fake();
+        config(['acceso.correo' => true]);
         $estudiante = User::where('email', 'estudiante@uees.edu.ec')->first();
 
         $this->actingAs($this->admin)->post(route('administracion.cuentas.enlace', $estudiante));

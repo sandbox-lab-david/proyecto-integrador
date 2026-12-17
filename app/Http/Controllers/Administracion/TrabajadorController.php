@@ -7,6 +7,7 @@ use App\Models\Facultad;
 use App\Models\Rol;
 use App\Models\Trabajador;
 use App\Models\User;
+use App\Services\Acceso\ClaveTemporal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -169,6 +170,12 @@ class TrabajadorController extends Controller
     {
         if (! $acceso || ! $trabajador->user) {
             return '';
+        }
+
+        if (! config('acceso.correo')) {
+            $clave = app(ClaveTemporal::class)->asignar($trabajador->user);
+
+            return " Contraseña temporal de {$trabajador->user->email}: {$clave} — entrégasela a la persona; al entrar deberá crear una nueva. No se volverá a mostrar.";
         }
 
         $estado = Password::sendResetLink(['email' => $trabajador->user->email]);

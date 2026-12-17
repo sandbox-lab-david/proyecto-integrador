@@ -28,12 +28,21 @@
         </label>
 
         <div class="ui-acciones justify-between">
-            <a class="ui-enlace text-chico" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
-            <button type="submit" class="ui-btn ui-btn-primario">Ingresar</button>
+            @if (config('acceso.correo'))
+                <a class="ui-enlace text-chico" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+            @endif
+            <button type="submit" class="ui-btn ui-btn-primario ml-auto">Ingresar</button>
         </div>
     </form>
 
-    <p class="ui-texto-gris text-chico mt-amplio">
-        ¿Primera vez? Tu cuenta ya existe con tu correo institucional. <a class="ui-enlace" href="{{ route('password.request') }}">Crea tu contraseña</a>
-    </p>
+    @if (config('acceso.correo'))
+        <p class="ui-texto-gris text-chico mt-amplio">
+            ¿Primera vez? Tu cuenta ya existe con tu correo institucional. <a class="ui-enlace" href="{{ route('password.request') }}">Crea tu contraseña</a>
+        </p>
+    @else
+        <div class="ui-texto-gris text-chico mt-amplio">
+            <p><strong>¿Primera vez?</strong> Si eres estudiante, tu contraseña es tu código estudiantil; si eres parte del personal, usa la contraseña temporal que te entregó la administración. Al entrar, el sistema te pedirá crear una nueva.</p>
+            <p class="mt-chico"><strong>¿Olvidaste tu contraseña?</strong> Acércate a Administración académica para restablecerla.</p>
+        </div>
+    @endif
 </x-guest-layout>

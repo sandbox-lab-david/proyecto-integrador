@@ -18,8 +18,11 @@ use App\Http\Controllers\Administracion\ParaleloController;
 use App\Http\Controllers\Administracion\CargaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Acceso\PanelController;
+use App\Http\Controllers\CreditosController;
+use App\Http\Middleware\SoloEntornoLocal;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
+Route::get('/creditos', CreditosController::class)->name('creditos');
 
 Route::get('/dashboard', PanelController::class)->middleware('auth')->name('dashboard');
 
@@ -31,7 +34,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::view('/estilos', 'estilos')->name('estilos');
+Route::view('/estilos', 'estilos')->middleware(SoloEntornoLocal::class)->name('estilos');
 
 require __DIR__.'/chatbot.php';
 require __DIR__.'/estudiantes.php';
@@ -105,6 +108,7 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::get('/cuentas', [UserController::class, 'index'])->name('administracion.cuentas');
     Route::patch('/cuentas/{usuario}/estado', [UserController::class, 'cambiarEstado'])->name('administracion.cuentas.estado');
     Route::post('/cuentas/{usuario}/enlace', [UserController::class, 'enviarEnlace'])->name('administracion.cuentas.enlace');
+    Route::post('/cuentas/{usuario}/restablecer', [UserController::class, 'restablecer'])->name('administracion.cuentas.restablecer');
 
     Route::get('/roles', [RolController::class, 'index'])->name('administracion.roles');
 

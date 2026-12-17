@@ -1,73 +1,82 @@
 # Sistema de Solicitudes Estudiantiles UEES
 
-Aplicación web en Laravel para que los estudiantes de la UEES pidan sus trámites académicos, las facultades los revisen y los lleven al Consejo, con un chatbot que responde con reglas en Prolog. La construyeron 4 grupos, cada uno a cargo de un módulo.
+Materia: Lenguajes de Programación | Periodo: 2026-2 | Estado: En desarrollo
 
-## Índice
+## Equipo de trabajo
 
-### Instalación y puesta en marcha
+[Briana Chang](https://github.com/brichang625) · Grupo 3, Revisión y Consejo. [Ver los cuatro equipos y sus aportes](#créditos).
 
-| Necesito… | Documento |
-|---|---|
-| Instalar el proyecto en mi computadora | [Instalar el proyecto](docs/instalacion/instalacion-local.md) |
-| Encender el servidor Prolog que usa el chatbot | [Servidor Prolog del chatbot](docs/instalacion/servidor-prolog.md) |
-| Instalar el sistema en el servidor con Docker | [Instalar con Docker](docs/instalacion/docker.md) |
-| Resolver un error al instalar o después de traer cambios | [Problemas comunes](docs/instalacion/problemas-comunes.md) |
+## Capturas / Demo
 
-### Uso del sistema
+Vistas del módulo de Revisión y Consejo con datos de prueba.
 
-| Necesito… | Documento |
-|---|---|
-| Entrar al sistema, crear mi contraseña y usar la administración académica | [Manual de acceso y administración](docs/uso/administracion-y-acceso.md) |
-| Saber qué comportamientos conocidos no se van a cambiar por ahora | [Limitaciones conocidas](docs/limitaciones-conocidas.md) |
+![Bandeja del asistente](docs/screenshots/main.png)
 
-### Para programadores (todos los grupos)
+[Director](docs/screenshots/director.png) · [Agendas](docs/screenshots/agendas.png) · [Resoluciones](docs/screenshots/resoluciones.png)
 
-| Necesito… | Documento |
-|---|---|
-| Poner mi página dentro del marco común (barra superior y menú lateral) | [Marco común de las páginas](docs/desarrollo/marco-comun.md) |
-| Proteger mis páginas con el inicio de sesión y los roles, y conocer los usuarios de prueba | [Acceso, registro y roles](docs/desarrollo/acceso-y-roles.md) |
-| Agregar una pantalla o un módulo nuevo paso a paso | [Cómo agregar una pantalla](docs/desarrollo/agregar-pantalla.md) |
-| Dar estilo a una página con las clases comunes `ui-` | [Estilos generales](docs/desarrollo/estilos-generales.md) |
+## Funcionalidad
 
-### Módulo 1 · Administración académica (Grupo 1)
+- [x] Crear solicitudes desde el portal del estudiante. [Commit](https://github.com/sandbox-lab-david/proyecto-integrador/commit/3499c863f0c4ee5f61ae43e871f7624aaf31e020)
+- [x] Revisar expedientes, preparar agendas y registrar resoluciones. [Commit](https://github.com/sandbox-lab-david/proyecto-integrador/commit/f3d963a7e4c6fef1004cf6dedc3b955d0554051c)
+- [x] Integrar las consultas del portal con Prolog. [Commit](https://github.com/sandbox-lab-david/proyecto-integrador/commit/72e675fc33b161eb6339e5098662b450f6751fdb)
 
-| Necesito… | Documento |
-|---|---|
-| Conocer las pantallas y los archivos principales del módulo | [Resumen del Módulo 1](docs/modulos/grupo-1-administracion/README.md) |
-| Usar los servicios, componentes y permisos del Grupo 1 (contratos C01–C41) | [Contratos del Grupo 1](docs/modulos/grupo-1-administracion/contratos.md) |
-| Llenar listas de facultades, carreras o periodos con JavaScript (API C32–C35) | [API interna](docs/modulos/grupo-1-administracion/api.md) |
-| Entender las 19 tablas del Grupo 1 y cómo se relacionan | [Modelo de datos](docs/modulos/grupo-1-administracion/modelo-datos.md) |
+## Tecnologías
 
-### Módulo 2 · Portal del estudiante (Grupo 2)
+`PHP` | `Laravel` | `Blade` | `PostgreSQL` | `SWI-Prolog` | `Vite`
 
-| Necesito… | Documento |
-|---|---|
-| Entender cómo el portal arma el formulario y genera el documento oficial en Word o PDF | [Documentos del portal](docs/modulos/grupo-2-portal/documentos.md) |
-| Configurar la subida de archivos de hasta 10 MB y la descarga en PDF | [Subidas de 10 MB y descarga PDF](docs/modulos/grupo-2-portal/archivos-pdf.md) |
-| Avisar al estudiante en la campana y por correo (C52 y C53) | [Notificaciones del portal](docs/modulos/grupo-2-portal/notificaciones.md) |
-| Saber qué datos declara el estudiante en lugar de importarlos del SIAC | [Formularios sin importación del SIAC](docs/modulos/grupo-2-portal/datos-manuales.md) |
-| Revisar qué campos pide cada uno de los 20 trámites | [Revisión de campos de los trámites](docs/modulos/grupo-2-portal/revision-campos-tramites.md) |
+## Ejecución
 
-### Módulo 3 · Revisión y Consejo (Grupo 3)
+```bash
+git clone https://github.com/sandbox-lab-david/proyecto-integrador.git
+cd proyecto-integrador
+```
 
-Este módulo todavía no tiene documentación propia.
+Requiere PHP 8.2 o posterior, Composer 2, Node.js 20.19 o 22.12 en adelante y PostgreSQL 14 o posterior. Consulta las extensiones en la [guía local](docs/instalacion/instalacion-local.md).
 
-### Módulo 4 · Catálogo de trámites y chatbot (Grupo 4)
+```bash
+git checkout develop
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-| Necesito… | Documento |
-|---|---|
-| Entender cómo funciona el chatbot y qué cambió en el módulo | [Resumen del chatbot](docs/modulos/grupo-4-chatbot/resumen-cambios.md) |
-| Conocer qué responde el chatbot y el contrato del catálogo publicado (v3) | [Chatbot informativo · contrato v3](docs/modulos/grupo-4-chatbot/contrato-v3.md) |
-| Administrar el catálogo normalizado de trámites | [Catálogo normalizado del Grupo 4](docs/modulos/grupo-4-chatbot/catalogo-administracion.md) |
-| Enviar datos al chatbot para verificar los documentos de respaldo | [Verificación de documentos](docs/modulos/grupo-4-chatbot/verificacion-documentos-frontend.md) |
+Crea una base de pruebas vacía y configura su conexión en `.env`.
 
-### Créditos
+```bash
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-Integrantes de cada grupo y lo que hizo cada uno: [ir a los créditos](#créditos-de-los-grupos).
+Abre http://localhost:8000 y revisa el [acceso por roles](docs/desarrollo/acceso-y-roles.md). Para el chatbot, inicia también el [servidor Prolog](docs/instalacion/servidor-prolog.md).
+
+## Métricas de Progreso
+
+| Indicador | Valor |
+|---|---:|
+| [Commits totales](https://github.com/sandbox-lab-david/proyecto-integrador/commits/develop/) | 50 |
+| [Issues](https://github.com/sandbox-lab-david/proyecto-integrador/issues?q=is%3Aissue) / [PRs fusionados](https://github.com/sandbox-lab-david/proyecto-integrador/pulls?q=is%3Apr+is%3Amerged) | 0 / 50 |
+| Cobertura de pruebas | Sin medir |
+| Última actualización | 2026-12-17 |
+
+Rama `develop`. Incluye la integración de esta documentación.
+
+## Reflexión y Aprendizajes
+
+- **Habilidades desarrolladas.** En Revisión y Consejo aprendí a coordinar las decisiones de distintos roles sobre una misma solicitud.
+
+- **Qué funcionó bien.** El identificador del expediente permite relacionar las bandejas con las agendas y resoluciones sin depender del nombre del estudiante.
+
+- **Qué se podría mejorar.** Probaría el caso en que dos asistentes intentan agendar la misma solicitud y verificaría que solo se registre una vez.
+
+- **Conceptos clave aplicados.** Control de acceso por roles, estados, persistencia relacional e integración entre PHP y Prolog.
 
 ---
 
-## Créditos de los grupos
+Aplicación web en Laravel para que los estudiantes de la UEES pidan sus trámites académicos, las facultades los revisen y los lleven al Consejo, con un chatbot que responde con reglas en Prolog. La construyeron 4 grupos, cada uno a cargo de un módulo.
+
+## Créditos
 
 ### Grupo 1 · Administración académica
 
@@ -116,7 +125,7 @@ Construimos la **Administración académica**: la base sobre la que trabajan los
 |---|---|
 | **Marco común** | Barra superior con el logo de la UEES y menú lateral `<x-layouts.app>`, que comparten todas las páginas del sistema; cada grupo solo pone su contenido y su menú |
 | **Acceso y roles** | Inicio de sesión con Laravel Breeze, roles reales (`admin`, `asistente`, `director`, `docente`, `consulta`), rutas protegidas y que cada usuario llegue a la pantalla de su módulo |
-| **Cuentas sin registro público** | Las cuentas de estudiantes se crean al importarlos del SIAC y las del personal al registrarlo; cada persona recibe un enlace para crear su contraseña |
+| **Cuentas sin registro público** | Las cuentas de estudiantes se crean al importarlos del SIAC y las del personal al registrarlo; el estudiante entra la primera vez con su código estudiantil y el personal con una contraseña temporal, y los dos crean la suya al entrar |
 | **Estructura académica** | Administrar facultades, carreras, mallas, periodos académicos, materias, paralelos y docentes |
 | **Personas** | Administrar el personal, los directores de carrera, las cuentas de acceso y los roles |
 | **Importaciones SIAC** | Cargar archivos de Excel con plantillas, vista previa, historial y descarga de errores en CSV, mostrando todos los errores de cada fila |
@@ -285,3 +294,18 @@ Construimos el **Chatbot con Prolog**: el asistente que orienta sobre los trámi
 | Allan Becerra | [@becerrallan](https://github.com/becerrallan) | API del chatbot: persistencia en base de datos, contrato v2, seguridad de la API, rutas de trámites y verificación de documentos de respaldo en Prolog |
 | Saskia Brito | [@saskiabrito](https://github.com/saskiabrito) | Puente HTTP entre Laravel y Prolog: servidor, clave de acceso, límites y pruebas |
 | Bryan Grogan | [@BryanGrogan24](https://github.com/BryanGrogan24) | Base de conocimiento en Prolog: catálogo de hechos de los trámites y su documentación |
+
+---
+
+## Documentación
+
+| Necesito… | Documento |
+|---|---|
+| Instalar el proyecto en mi computadora | [Instalar el proyecto](docs/instalacion/instalacion-local.md) |
+| Instalar el sistema en el servidor con Docker | [Instalar con Docker](docs/instalacion/docker.md) |
+| Encender el servidor Prolog que usa el chatbot | [Servidor Prolog del chatbot](docs/instalacion/servidor-prolog.md) |
+| Resolver un error al instalar o después de traer cambios | [Problemas comunes](docs/instalacion/problemas-comunes.md) |
+| Entrar al sistema, crear mi contraseña y usar la administración académica | [Manual de acceso y administración](docs/uso/administracion-y-acceso.md) |
+| Saber qué comportamientos conocidos no se van a cambiar por ahora | [Limitaciones conocidas](docs/limitaciones-conocidas.md) |
+
+La documentación técnica de cada módulo y la guía para programadores están en la carpeta [`docs/`](docs/).

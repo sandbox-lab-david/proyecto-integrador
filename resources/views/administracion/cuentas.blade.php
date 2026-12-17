@@ -1,7 +1,7 @@
 <x-layouts.app titulo="Cuentas de acceso" modulo="Administración académica" :menu="config('menu_administracion')">
     <p class="ui-antetitulo">Personas</p>
     <h1 class="ui-titulo">Cuentas de acceso</h1>
-    <p class="ui-texto-gris mt-chico">Todas las cuentas que pueden iniciar sesión. Las del personal se crean en <a class="ui-enlace" href="{{ route('administracion.personal') }}">Personal</a>; las de estudiantes llegan con la importación del SIAC. Una cuenta desactivada no puede iniciar sesión.</p>
+    <p class="ui-texto-gris mt-chico">Todas las cuentas que pueden iniciar sesión. Las del personal se crean en <a class="ui-enlace" href="{{ route('administracion.personal') }}">Personal</a>; las de estudiantes llegan con la importación del SIAC. Una cuenta desactivada no puede iniciar sesión. "Restablecer contraseña" vuelve la del estudiante a su código estudiantil y al personal le da una contraseña temporal; en los dos casos la persona crea una nueva al entrar.</p>
 
     <section class="mt-amplio">
         @include('administracion.partes.buscador', [
@@ -47,10 +47,16 @@
                                     @unless ($cuenta->is(auth()->user()))
                                         <div class="flex flex-wrap gap-chico justify-end">
                                             @if ($cuenta->activo)
-                                                <form method="POST" action="{{ route('administracion.cuentas.enlace', $cuenta) }}">
+                                                <form method="POST" action="{{ route('administracion.cuentas.restablecer', $cuenta) }}">
                                                     @csrf
-                                                    <button type="submit" class="ui-btn ui-btn-quieto ui-btn-chico">Enviar enlace de contraseña</button>
+                                                    <button type="submit" class="ui-btn ui-btn-quieto ui-btn-chico">Restablecer contraseña</button>
                                                 </form>
+                                                @if (config('acceso.correo'))
+                                                    <form method="POST" action="{{ route('administracion.cuentas.enlace', $cuenta) }}">
+                                                        @csrf
+                                                        <button type="submit" class="ui-btn ui-btn-quieto ui-btn-chico">Enviar enlace de contraseña</button>
+                                                    </form>
+                                                @endif
                                             @endif
                                             <form method="POST" action="{{ route('administracion.cuentas.estado', $cuenta) }}">
                                                 @csrf

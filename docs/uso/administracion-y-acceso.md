@@ -6,7 +6,7 @@ Manual por perfil (RNF-9) de lo que hace el Grupo 1. Todas las pantallas están 
 |---|---|
 | [Administrador](#administrador) | Mantiene los catálogos, el personal y las importaciones del SIAC |
 | [Personal](#personal-asistente-director-consulta-docente) | Solo inicia sesión; su trabajo está en otros módulos |
-| [Estudiante](#estudiante) | Crea su contraseña la primera vez |
+| [Estudiante](#estudiante) | Entra la primera vez con su código estudiantil y crea su contraseña |
 
 ---
 
@@ -31,9 +31,9 @@ Todas las listas tienen **buscador** y muestran **15 filas por página**. **Edit
 
 | Pantalla | Para qué | Reglas que debe saber |
 |---|---|---|
-| **Personal** | Registrar asistentes, directores, docentes, administradores y personal de consulta, con sus roles y facultades | El correo debe ser @uees.edu.ec y el código de empleado es obligatorio. Una **asistente** necesita al menos una facultad, porque eso decide qué solicitudes ve. Con **"Puede entrar al sistema"** se le crea una cuenta y se le envía un correo para que cree su contraseña. Un docente puede no tener cuenta |
+| **Personal** | Registrar asistentes, directores, docentes, administradores y personal de consulta, con sus roles y facultades | El correo debe ser @uees.edu.ec y el código de empleado es obligatorio. Una **asistente** necesita al menos una facultad, porque eso decide qué solicitudes ve. Con **"Puede entrar al sistema"** se le crea una cuenta y aparece su **contraseña temporal**, que hay que entregarle (no se vuelve a mostrar). Un docente puede no tener cuenta |
 | **Directores de carrera** | Asignar quién dirige cada carrera y desde cuándo | Al asignar uno nuevo, la etapa del anterior se cierra el día antes. **Terminar hoy** cierra una etapa sin poner a nadie. El historial no se borra |
-| **Cuentas de acceso** | Ver todas las cuentas (personal y estudiantes), activarlas o desactivarlas y **enviar el enlace de contraseña** | Una cuenta desactivada no puede iniciar sesión. Nadie puede desactivarse a sí mismo |
+| **Cuentas de acceso** | Ver todas las cuentas (personal y estudiantes), activarlas o desactivarlas y **restablecer la contraseña** | "Restablecer contraseña" vuelve la del estudiante a su código estudiantil y al personal le da una contraseña temporal; al entrar, la persona crea una nueva. Una cuenta desactivada no puede iniciar sesión. Nadie puede desactivarse ni restablecerse a sí mismo |
 | **Roles** | Ver los 5 roles y cuántas personas tiene cada uno | Solo lectura: los roles se dan o quitan en **Personal** |
 
 ### Importaciones SIAC
@@ -51,7 +51,7 @@ Todas las listas tienen **buscador** y muestran **15 filas por página**. **Edit
 
 **Archivos grandes:** si el archivo tiene más de 500 filas, se procesa **en segundo plano** y llega un aviso a la campana al terminar. Para eso debe estar corriendo `php artisan queue:work` en el servidor.
 
-Al importar estudiantes se crea su **cuenta de acceso** (con su correo institucional) y su **inscripción** en la carrera, la modalidad y la malla. No se les envía correo: ellos crean su contraseña la primera vez (ver [Estudiante](#estudiante)).
+Al importar estudiantes se crea su **cuenta de acceso** (con su correo institucional) y su **inscripción** en la carrera, la modalidad y la malla. Su contraseña inicial es su **código estudiantil**; la primera vez que entran, el sistema les pide crear una nueva (ver [Estudiante](#estudiante)). Si vuelves a importar a un estudiante que ya existe, su contraseña no cambia.
 
 | Tipo | Columnas (* = obligatoria) |
 |---|---|
@@ -67,8 +67,10 @@ Al importar estudiantes se crea su **cuenta de acceso** (con su correo instituci
 ## Personal (asistente, director, consulta, docente)
 
 1. El administrador lo registra en **Personal** con la casilla "Puede entrar al sistema".
-2. Le llega un correo con un enlace para **crear su contraseña**. Si no le llegó o venció, el administrador puede reenviarlo desde **Cuentas de acceso**, o la persona misma puede usar **"¿Olvidaste tu contraseña?"** en el login.
-3. Al iniciar sesión llega a la página de su rol:
+2. Al guardar, aparece su **contraseña temporal**. El administrador se la entrega a la persona; no se vuelve a mostrar.
+3. La primera vez que entra, el sistema le pide **crear su propia contraseña**.
+4. Si la olvida, el administrador pulsa **"Restablecer contraseña"** en **Cuentas de acceso** y le entrega la nueva contraseña temporal.
+5. Al iniciar sesión llega a la página de su rol:
 
 | Rol | Llega a |
 |---|---|
@@ -87,9 +89,12 @@ Los estudiantes **no se registran**: su cuenta se crea cuando la administración
 
 **La primera vez:**
 
-1. En el login, pulsa **"¿Primera vez? … Crea tu contraseña"**.
-2. Escribe tu correo institucional (`nombre@uees.edu.ec`).
-3. Abre el correo que te llega y elige tu contraseña.
-4. Inicia sesión: llegarás al catálogo de trámites (Módulo 2).
+1. En el login escribe tu correo institucional (`nombre@uees.edu.ec`) y, como contraseña, tu **código estudiantil** (10 dígitos).
+2. El sistema te pide **crear tu contraseña**: mínimo 8 caracteres y distinta a tu código. Hasta que la crees no puedes usar ninguna otra pantalla.
+3. Llegarás al catálogo de trámites (Módulo 2). Desde ahora entras con tu nueva contraseña; el código ya no sirve.
 
-Si aparece **"No encontramos una cuenta con ese correo"**, todavía no te han importado: comunícate con la administración académica de tu facultad.
+**Si olvidas tu contraseña:** acércate a Administración académica. Al restablecerla vuelve a ser tu código estudiantil y, al entrar, creas una nueva.
+
+**Para cambiarla cuando quieras:** pulsa **"Cambiar contraseña"** en la barra de arriba; te pedirá la actual.
+
+Si el login dice **"El correo o la contraseña no son correctos"** con tu código, puede que todavía no te hayan importado o que ya hayas creado tu contraseña: comunícate con la administración académica.

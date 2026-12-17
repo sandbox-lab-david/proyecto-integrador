@@ -2,10 +2,25 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Tests\TestCase;
 
 class EstilosGeneralesTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.env' => 'local']);
+    }
+
+    public function test_la_pagina_de_estilos_no_existe_en_el_servidor(): void
+    {
+        config(['app.env' => 'production']);
+
+        $this->get('/estilos')->assertNotFound();
+    }
+
     public function test_la_pagina_de_estilos_carga_con_el_css_general(): void
     {
         $this->get('/estilos')
@@ -42,7 +57,8 @@ class EstilosGeneralesTest extends TestCase
 
     public function test_la_pagina_del_chat_carga_el_css_general_antes_que_el_suyo(): void
     {
-        $html = $this->get('/chatbot')->getContent();
+        $html = $this->actingAs((new User)->forceFill(['id' => 1, 'name' => 'Estudiante de prueba', 'tipo' => 'estudiante']))
+            ->get('/chatbot')->getContent();
 
         $this->assertLessThan(
             strpos($html, 'assets/chatbot/chatbot.css'),
