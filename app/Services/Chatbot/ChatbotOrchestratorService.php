@@ -13,7 +13,7 @@ class ChatbotOrchestratorService
     {
         if (isset($datos['texto'])) {
             if (preg_match('/mis solicitudes|mi solicitud|estado.*solicitud|seguimiento|c[oó]mo va mi/u', mb_strtolower($datos['texto']))) {
-                return $this->base(null) + ['tipo' => 'estado_solicitud', 'titulo' => 'Mis solicitudes', 'mensaje' => 'Consulta el estado y las observaciones de tus trámites en Mis solicitudes.', 'acciones' => [['tipo' => 'url', 'etiqueta' => 'Ver mis solicitudes', 'url' => '/estudiante/solicitudes']]];
+                return $this->base(null) + ['tipo' => 'estado_solicitud', 'titulo' => 'Mis solicitudes', 'mensaje' => 'Consulta el estado y las observaciones de tus trámites en Mis solicitudes.', 'acciones' => [['tipo' => 'url', 'etiqueta' => 'Ver mis solicitudes', 'url' => $this->ruta('/estudiante/solicitudes')]]];
             }
             $detectado = $this->detectarTramiteEnTexto($datos['texto']);
             $id = $detectado ?? ($datos['tramite_id'] ?? null);
@@ -34,7 +34,7 @@ class ChatbotOrchestratorService
         $intencion = $datos['intencion'];
         $esComprobacion = $intencion === 'comprobar_referencias';
         if ($esComprobacion && ! auth()->check() && ! (app()->isLocal() && request()->routeIs('chatbot.pruebas.mensaje'))) {
-            return $this->base($id) + ['tipo' => 'sesion_requerida', 'titulo' => 'Inicia sesión', 'mensaje' => 'Inicia sesión para comparar tus datos. Puedes consultar los requisitos sin completar esta comprobación.', 'acciones' => [['tipo' => 'url', 'etiqueta' => 'Iniciar sesión', 'url' => '/login']]];
+            return $this->base($id) + ['tipo' => 'sesion_requerida', 'titulo' => 'Inicia sesión', 'mensaje' => 'Inicia sesión para comparar tus datos. Puedes consultar los requisitos sin completar esta comprobación.', 'acciones' => [['tipo' => 'url', 'etiqueta' => 'Iniciar sesión', 'url' => $this->ruta('/login')]]];
         }
         $perfil = array_filter($datos['datos_usuario'] ?? [], fn ($v) => $v !== null && $v !== '');
         if (isset($perfil['gpa_general'])) {
@@ -57,7 +57,7 @@ class ChatbotOrchestratorService
         $respuesta['meta'] = ['kb_version' => $r['kb_version'], 'origen_datos' => $esComprobacion ? 'manual' : 'ninguno', 'verificacion' => 'declarada'];
         $slug = $this->catalogoService->obtenerIdentificadorAgenda($id);
         $codigo = ['examen_recuperacion' => 'recuperacion', 'examen_gracia' => 'gracia', 'examen_supletorio' => 'supletorio', 'examen_suficiencia' => 'suficiencia', 'ayudante_catedra' => 'ayudante'][$id] ?? $slug;
-        $respuesta['acciones'] = [['tipo' => 'iniciar_solicitud', 'etiqueta' => 'Iniciar solicitud', 'url' => '/estudiante/solicitudes/nueva?tramite='.$codigo], ['tipo' => 'url', 'etiqueta' => 'Ver ficha del trámite', 'url' => '/estudiante/tramites/'.($slug === 'recalificacion' ? 'recalificacion-examen' : $slug)]];
+        $respuesta['acciones'] = [['tipo' => 'iniciar_solicitud', 'etiqueta' => 'Iniciar solicitud', 'url' => $this->ruta('/estudiante/solicitudes/nueva?tramite='.$codigo)], ['tipo' => 'url', 'etiqueta' => 'Ver ficha del trámite', 'url' => $this->ruta('/estudiante/tramites/'.($slug === 'recalificacion' ? 'recalificacion-examen' : $slug))]];
         $respuesta['sugerencias'] = array_column(array_values(array_filter($this->catalogoService->obtenerCatalogo()['preguntas'], fn ($p) => $p['tramite_id'] === $id && $p['id'] !== ($datos['pregunta_id'] ?? ''))), 'id');
         if ($esComprobacion && empty($perfil) && ! ($datos['mostrar_referencias'] ?? false)) {
             $respuesta['estado'] = 'requiere_datos';
@@ -67,6 +67,11 @@ class ChatbotOrchestratorService
         }
 
         return $respuesta;
+    }
+
+    private function ruta(string $ruta): string
+    {
+        return request()->getBaseUrl().$ruta;
     }
 
     private function base(?string $id): array

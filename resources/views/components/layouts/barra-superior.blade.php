@@ -5,7 +5,9 @@
     <span class="ui-barra-titulo">{{ $modulo }}</span>
     <div class="ml-auto flex items-center gap-medio">
         @auth
-            <x-campana-notificaciones />
+            @unless (auth()->user()->debe_cambiar_clave)
+                <x-campana-notificaciones />
+            @endunless
             <span class="hidden sm:inline text-chico text-gris">{{ auth()->user()->name }}</span>
             @unless (request()->routeIs('clave.*'))
                 <a class="ui-enlace text-chico whitespace-nowrap" href="{{ route('clave.editar') }}"><span class="sm:hidden">Contraseña</span><span class="hidden sm:inline">Cambiar contraseña</span></a>

@@ -33,7 +33,7 @@ Los datos viven en dos volúmenes que **no se borran** al apagar, actualizar o r
 |---|---|
 | `Dockerfile` | Receta de las cajas `app`, `worker` y `prolog` (una misma imagen), y de `web` |
 | `docker-compose.yml` | Lista de las 5 cajas y cómo se conectan |
-| `docker/nginx/default.conf.template` | Puerta de entrada: límite de 13 MB por envío, cabeceras de seguridad e IP real (`PROXY_HTTPS_IP`) |
+| `docker/nginx/default.conf.template` | Puerta de entrada: límite de 13 MB por envío, cabeceras de seguridad, IP real (`PROXY_HTTPS_IP`) y la ruta en la que vive el sistema (`RUTA_BASE`) |
 | `docker/php/php.ini` | PHP: 12 MB por archivo, hora de Ecuador, OPcache |
 | `docker/app/entrypoint.sh` | Lo que hace la caja al encender: preparar la caché y, en `app`, migrar |
 | `.dockerignore` | Lo que **no** entra en la imagen (`.env`, `vendor`, `node_modules`, `.git`, pruebas) |
@@ -147,6 +147,21 @@ Docker atiende en `http`. El candado (`https`) lo pone quien administra el servi
 | El https lo pone TI | `8080` | la IP de su equipo |
 
 `PROXY_HTTPS_IP` vacío significa "no confiar en nadie": así nadie puede inventarse su IP cuando no hay proxy. Lo usa `docker/nginx/default.conf.template`. Después de cambiarlo: `docker compose up -d`.
+
+## Vivir en una ruta (ej. `/solicitudes`)
+
+Cuando el sistema comparte dominio con otros (por ejemplo `https://servicios.uees.edu.ec/solicitudes/`), el proxy principal le pasa las visitas de esa ruta a la caja `web` **sin quitarle la ruta**. En el `.env`:
+
+| Variable | Valor |
+|---|---|
+| `RUTA_BASE` | `/solicitudes` (sin barra al final) |
+| `APP_URL` | `https://servicios.uees.edu.ec/solicitudes` |
+| `SESSION_PATH` | `/solicitudes`, para no mezclar la sesión con los otros sistemas del dominio |
+
+- La caja `web` traduce `/solicitudes/...` a los archivos del proyecto y le avisa a Laravel que vive en `/solicitudes`. Desde ahí, `route()`, `url()`, `asset()` y las redirecciones agregan la ruta solas.
+- Los estilos se arman con rutas relativas (`vite.config.js`), así que las fuentes cargan en cualquier ruta sin volver a armarlos.
+- Con `RUTA_BASE` vacío el sistema vive en la raíz, como en tu computadora.
+- Lo prueba `tests/Feature/RutaBaseTest.php`.
 
 ## Probar Docker en tu computadora
 
