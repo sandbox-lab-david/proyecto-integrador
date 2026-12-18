@@ -58,7 +58,8 @@ class CambioDeClaveTest extends TestCase
         $this->get(route('clave.editar'))->assertOk()
             ->assertSee('Crea tu contraseña')
             ->assertDontSee('Contraseña actual')
-            ->assertDontSee('href="'.route('clave.editar').'"', false);
+            ->assertDontSee('href="'.route('clave.editar').'"', false)
+            ->assertDontSee('data-campana-notificaciones', false);
 
         $this->post(route('logout'))->assertRedirect('/');
         $this->assertGuest();
@@ -89,7 +90,7 @@ class CambioDeClaveTest extends TestCase
             ->assertRedirect(route('dashboard'));
 
         $this->get(route('dashboard'))->assertRedirect(route('estudiante.catalogo'));
-        $this->get(route('estudiante.catalogo'))->assertOk()->assertSee('Tu contraseña se guardó.');
+        $this->get(route('estudiante.catalogo'))->assertOk()->assertSee('Tu contraseña se guardó.')->assertSee('data-campana-notificaciones', false);
 
         $usuario->refresh();
         $this->assertFalse($usuario->debe_cambiar_clave);

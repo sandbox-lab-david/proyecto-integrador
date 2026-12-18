@@ -50,5 +50,7 @@ CMD ["php-fpm"]
 
 FROM nginx:stable-alpine AS web
 
+ENV PROXY_HTTPS_IP=127.0.0.1 RUTA_BASE=""
+
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=app /var/www/html/public /var/www/html/public
